@@ -147,7 +147,7 @@ ${urls.map(u => `  <url><loc>${u.replace(/&/g, '&amp;')}</loc></url>`).join('\n'
 </urlset>`;
 }
 
-export async function handle(req, res) {
+async function handle(req, res) {
   const url = new URL(req.url, 'http://localhost');
   let pathname = url.pathname;
   if (pathname.length > 1) pathname = pathname.replace(/\/+$/, '');
@@ -322,3 +322,7 @@ export async function handle(req, res) {
 if (!process.env.VERCEL) {
   http.createServer(handle).listen(PORT, () => console.log(`Rofy store on http://localhost:${PORT}`));
 }
+
+export { handle };
+export const handler = handle;
+export default handle;
