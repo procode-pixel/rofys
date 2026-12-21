@@ -1,0 +1,6 @@
+data/rofy.db
+data/rofy.db-*
+data/uploads/*
+!data/uploads/.keep
+node_modules
+shots/
