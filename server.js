@@ -153,9 +153,24 @@ export async function handle(req, res) {
   if (pathname.length > 1) pathname = pathname.replace(/\/+$/, '');
   const lang = pathname === '/en' || pathname.startsWith('/en/') ? 'en' : 'ar';
   const p = lang === 'en' ? (pathname.replace(/^\/en/, '') || '/') : pathname;
-  await initDb();
-  if (!globalThis.__rofySeeded) { globalThis.__rofySeeded = true; try { await seedIfEmpty(); } catch (e) { console.error('seed', e); } }
-  const s = await getSettings();
+  if (pathname === '/healthz') {
+    try {
+      await initDb();
+      const row = await one('SELECT COUNT(*) c FROM products');
+      return json(res, 200, { ok: true, products: Number(row.c), db: (process.env.DATABASE_URL ? 'set' : 'missing') });
+    } catch (e) {
+      return json(res, 500, { ok: false, error: String(e && e.message || e), db: (process.env.DATABASE_URL ? 'set' : 'missing') });
+    }
+  }
+  let s;
+  try {
+    await initDb();
+    if (!globalThis.__rofySeeded) { globalThis.__rofySeeded = true; try { await seedIfEmpty(); } catch (e) { console.error('seed', e); } }
+    s = await getSettings();
+  } catch (e) {
+    console.error('init failed', e);
+    return send(res, 500, '<h1>Database unavailable</h1><pre>' + esc(String(e && e.message || e)) + '</pre>');
+  }
   const t = T[lang];
 
   if (pathname.startsWith('/uploads/')) {
