@@ -1,14 +1,5 @@
 {
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/index"
-    }
-  ],
   "functions": {
-    "api/index.cjs": {
-      "maxDuration": 30,
-      "memory": 1024
-    }
+    "api/[...all].cjs": { "maxDuration": 30, "memory": 1024 }
   }
 }
